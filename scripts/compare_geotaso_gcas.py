@@ -47,15 +47,24 @@ def find_ds(h, patterns, exclude=(), required=True):
     return None
 
 
-def read_h5(path, column=0, keep_cloudy=False):
+class NoVertical(Exception):
+    pass
+
+
+def read_h5(path, column=0, keep_cloudy=False, slant=False):
     """Usable pixels only: lat, lon, t (UTC h), no2 (1e15 molec/cm2). Exact -9999 is fill, negatives are kept."""
     with h5py.File(path, "r") as h:
         n_lat = find_ds(h, [["GEOLOCATION", "/LAT"], "LATITUDE", ["LAT"]], exclude=("CORNER",))
         n_lon = find_ds(h, [["GEOLOCATION", "/LON"], "LONGITUDE", ["LON"]], exclude=("CORNER",))
         n_t = find_ds(h, ["TIME_STAMP", "TIME"], exclude=("CORNER",))
         # NO2 column: GCAS name first, then similar names, then any "NO2"+"VCOL"/"COL" product
-        n_v = find_ds(h, ["NO2_VCOLBELOWAIRCRAFT", ["NO2", "VCOL", "BELOW"], ["NO2", "VCOL"], ["NO2", "COL"]],
-                      exclude=("ERR", "SLCOL", "AMF", "UNCERT", "PRECISION"))
+        if slant:    # RA files (Oct 2018) only hold slant columns: NOT comparable with the R0 vertical columns
+            n_v = find_ds(h, [["NO2_SLCOL"]], exclude=("ERR",))
+        else:
+            n_v = find_ds(h, ["NO2_VCOLBELOWAIRCRAFT", ["NO2", "VCOL", "BELOW"], ["NO2", "VCOL"]],
+                          exclude=("ERR", "SLCOL", "AMF", "UNCERT", "PRECISION"), required=False)
+            if n_v is None:
+                raise NoVertical(f"{os.path.basename(path)}: no vertical column (only slant column NO2_SLCOL)")
         n_c = find_ds(h, ["CLOUDFLAG", ["CLOUD", "FLAG"]], required=False)
         print(f"    [{os.path.basename(path)[:28]}] lat={n_lat} lon={n_lon} time={n_t} no2={n_v} cloud={n_c}")
         lat = h[n_lat][:].astype(float)
@@ -107,7 +116,12 @@ def describe(name, d):
 
 def compare(fa, fb, label, args):
     print(f"\n=== {label} " + "=" * 50)
-    A, B = read_h5(fa, args.column, args.keep_cloudy), read_h5(fb, args.column, args.keep_cloudy)
+    try:
+        A = read_h5(fa, args.column, args.keep_cloudy, args.slant)
+        B = read_h5(fb, args.column, args.keep_cloudy, args.slant)
+    except NoVertical as e:
+        print(f"  skipped: {e}. Use --slant to compare slant columns anyway (different quantity, not usable as HR NO2 map).")
+        return
     describe("A (GCAS)", A)
     describe("B (GeoTASO)", B)
     if A["info"]["n_kept"] == 0 or B["info"]["n_kept"] == 0:
@@ -183,6 +197,7 @@ def main():
     ap.add_argument("--min-pix", type=int, default=2, help="min pixels of each instrument per cell")
     ap.add_argument("--column", type=int, default=0, choices=[0, 1])
     ap.add_argument("--keep-cloudy", action="store_true")
+    ap.add_argument("--slant", action="store_true", help="compare NO2_SLCOL (slant column) instead of the vertical column")
     ap.add_argument("--a", default=None, help="compare two explicit files instead (A = reference, B = other)")
     ap.add_argument("--b", default=None)
     args = ap.parse_args()

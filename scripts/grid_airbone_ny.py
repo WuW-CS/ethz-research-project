@@ -262,6 +262,14 @@ def main():
     # ------------------------------------------------------------------ inputs
     lr_files = sorted(glob.glob(os.path.join(args.lr_dir, "*.tif")))     # not recursive: skips L3_NO2_mean/
     air_files = sorted(glob.glob(os.path.join(args.air_dir, "LISTOS-GCAS-NO2_*_250MX250M.h5")))
+    # keep only files that hold a vertical column (the Oct 2018 'RA' files only have NO2_SLCOL slant columns)
+    def has_vcol(p):
+        with h5py.File(p, "r") as h:
+            return "SCIENCE_PRODUCTS/NO2_VCOLBELOWAIRCRAFT" in h
+    no_v = [f for f in air_files if not has_vcol(f)]
+    if no_v:
+        print("skipped (no NO2_VCOLBELOWAIRCRAFT, slant column only):", [os.path.basename(f) for f in no_v])
+    air_files = [f for f in air_files if f not in no_v]
     if not lr_files or not air_files:
         raise SystemExit(f"Nothing to do: {len(lr_files)} L3 files in {args.lr_dir}, "
                          f"{len(air_files)} airborne files in {args.air_dir}")
