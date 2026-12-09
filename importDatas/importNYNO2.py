@@ -39,22 +39,22 @@ geemap.ee_export_image_collection(
     crs="EPSG:4326",
 )
 
-# Mean image over the whole period (optional test image)
-image_mean = (ee.ImageCollection("COPERNICUS/S5P/OFFL/L3_NO2")
-              .select(band)
-              .filterDate("2018-07-10", "2018-09-08")
-              .filterBounds(region)
-              .map(add_valid_count)
-              .filter(ee.Filter.gt("n_valid", 2000))
-              .mean())
+# # Mean image over the whole period (optional test image)
+# image_mean = (ee.ImageCollection("COPERNICUS/S5P/OFFL/L3_NO2")
+#               .select(band)
+#               .filterDate("2018-07-10", "2018-09-08")
+#               .filterBounds(region)
+#               .map(add_valid_count)
+#               .filter(ee.Filter.gt("n_valid", 2000))
+#               .mean())
 
-mean_dir = os.path.join(out_dir, "L3_NO2_mean")
-os.makedirs(mean_dir, exist_ok=True)
+# mean_dir = os.path.join(out_dir, "L3_NO2_mean")
+# os.makedirs(mean_dir, exist_ok=True)
 
-geemap.ee_export_image(
-    image_mean,
-    filename=os.path.join(mean_dir, "ny_no2_mean_test.tif"),
-    scale=scale,
-    region=region,
-    crs="EPSG:4326",
-)
+# geemap.ee_export_image(
+#     image_mean,
+#     filename=os.path.join(mean_dir, "ny_no2_mean_test.tif"),
+#     scale=scale,
+#     region=region,
+#     crs="EPSG:4326",
+# )
