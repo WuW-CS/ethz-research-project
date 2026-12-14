@@ -1,4 +1,10 @@
-outputs/
+outputs/figures_ny/baselines_20180720_*
+outputs/figures_ny/baselines_20180816_*
+outputs/figures_ny/baselines_20180828_*
+outputs/figures_ny/baselines_20180906_*
+
+outputs/figures_ny_airguide/airguide_20180824_*
+outputs/figures_ny_airguide/airguide_20180828_*
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

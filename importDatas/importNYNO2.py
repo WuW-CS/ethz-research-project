@@ -2,7 +2,9 @@ import ee
 import geemap
 import os
 
+
 ee.Initialize()
+
 
 # Bounding box for NYC + Long Island Sound (LISTOS domain, with margin)
 # Format: [Min Lon, Min Lat, Max Lon, Max Lat]
@@ -11,7 +13,7 @@ band = "tropospheric_NO2_column_number_density"
 scale = 1113.2
 
 # LISTOS flight days with TROPOMI coincidences available in GEE (after 10 July 2018)
-flight_days = ["2018-07-19", "2018-07-20", "2018-08-06", "2018-08-15",
+flight_days = ["2018-07-19", "2018-07-20", "2018-08-05", "2018-08-06", "2018-08-15",
                "2018-08-16", "2018-08-24", "2018-08-28", "2018-08-29",
                "2018-09-06"]
 
